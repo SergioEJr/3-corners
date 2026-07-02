@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+venv/
+ENV/
+env/
+
+# Streamlit operational configurations
+.streamlit/config.toml
+.streamlit/secrets.toml
+
+# Python runtime caching
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# VScode
+.vscode/
