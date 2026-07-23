@@ -223,6 +223,32 @@ st.sidebar.header("Plot options")
 show_heatmap = st.sidebar.checkbox("Show heatmap", value=True)
 show_contours = st.sidebar.checkbox("Show contour lines", value=True)
 
+show_currents = st.sidebar.checkbox(
+    "Overlay current streamlines",
+    value=False,
+    help=(
+        "Overlays streamlines of the current J = -grad F on the density plot. "
+        "The current is computed numerically from the plotted solution."
+    ),
+)
+
+streamline_density = 1.2
+current_color = "dimgray"
+if show_currents:
+    streamline_density = st.sidebar.slider(
+        "Streamline density",
+        min_value=0.5,
+        max_value=3.0,
+        value=1.2,
+        step=0.1,
+    )
+
+    current_color = st.sidebar.selectbox(
+        "Streamline color",
+        ["dimgray", "black", "white"],
+        index=0,
+    )
+
 cmap_name = st.sidebar.selectbox(
     "Colormap",
     ["RdBu_r", "coolwarm", "seismic", "viridis", "plasma", "turbo"],
@@ -515,6 +541,26 @@ if show_contours:
             pass
     else:
         st.warning("Contours could not be drawn because the field is nearly constant over the chosen range.")
+
+if show_currents:
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        dFdy, dFdx = np.gradient(F, y, x)
+
+    Jx = -dFdx
+    Jy = -dFdy
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        ax.streamplot(
+            x,
+            y,
+            Jx,
+            Jy,
+            density=streamline_density,
+            color=current_color,
+            linewidth=0.8,
+            arrowsize=0.8,
+        )
 
 # Draw the wedge boundary.
 ax.plot(arc_x, arc_y, color="black", lw=1.8)
