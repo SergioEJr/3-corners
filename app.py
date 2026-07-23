@@ -15,53 +15,115 @@ st.set_page_config(
 
 st.title("Neutral Neumann Solution in a Circular Wedge")
 
-st.write(
-    "This app visualizes the leading reflection-symmetric neutral solution "
-    "with additive constant F0 = 0."
+
+# ---------------------------------------------------------------------
+# Sidebar controls
+# ---------------------------------------------------------------------
+st.sidebar.header("Parameters")
+
+solution_type = st.sidebar.radio(
+    "Solution type",
+    ["Symmetric", "Asymmetric"],
+    index=0,
+    help=(
+        "Symmetric: the leading reflection-symmetric solution, even in phi. "
+        "Asymmetric: the leading reflection-antisymmetric solution, odd in phi."
+    ),
 )
 
-st.latex(
-    r"""
-    \begin{aligned}
-    F(r,\phi)
-    &=
-    A
-    \left[
-    \left(\frac rR\right)^{2\pi/\beta}
-    +
-    \left(\frac Rr\right)^{2\pi/\beta}
-    \right]
-    \cos\left(\frac{2\pi\phi}{\beta}\right)
-    \\
-    &\quad
-    +
-    B\,
-    \frac{
-    \left(\frac rR\right)^{2\pi/\beta}
-    \left[
-    \left(
-    1+
-    \left(\frac rR\right)^{4\pi/\beta}
-    \right)
-    \cos\left(\frac{2\pi\phi}{\beta}\right)
-    +
-    2
-    \left(\frac rR\right)^{2\pi/\beta}
-    \right]
-    }{
-    \left[
-    1
-    +
-    2
-    \left(\frac rR\right)^{2\pi/\beta}
-    \cos\left(\frac{2\pi\phi}{\beta}\right)
-    +
-    \left(\frac rR\right)^{4\pi/\beta}
-    \right]^2
-    }.
-    \end{aligned}
-    """
-)
+is_symmetric = solution_type == "Symmetric"
+
+if is_symmetric:
+    st.write(
+        "This app visualizes the leading reflection-symmetric neutral solution "
+        "with additive constant F0 = 0."
+    )
+
+    st.latex(
+        r"""
+        \begin{aligned}
+        F(r,\phi)
+        &=
+        A
+        \left[
+        \left(\frac rR\right)^{2\pi/\beta}
+        +
+        \left(\frac Rr\right)^{2\pi/\beta}
+        \right]
+        \cos\left(\frac{2\pi\phi}{\beta}\right)
+        \\
+        &\quad
+        +
+        B\,
+        \frac{
+        \left(\frac rR\right)^{2\pi/\beta}
+        \left[
+        \left(
+        1+
+        \left(\frac rR\right)^{4\pi/\beta}
+        \right)
+        \cos\left(\frac{2\pi\phi}{\beta}\right)
+        +
+        2
+        \left(\frac rR\right)^{2\pi/\beta}
+        \right]
+        }{
+        \left[
+        1
+        +
+        2
+        \left(\frac rR\right)^{2\pi/\beta}
+        \cos\left(\frac{2\pi\phi}{\beta}\right)
+        +
+        \left(\frac rR\right)^{4\pi/\beta}
+        \right]^2
+        }.
+        \end{aligned}
+        """
+    )
+else:
+    st.write(
+        "This app visualizes the leading reflection-antisymmetric neutral solution "
+        "with additive constant F0 = 0. It is odd across the wedge centerline and "
+        "vanishes on the two straight walls."
+    )
+
+    st.latex(
+        r"""
+        \begin{aligned}
+        F(r,\phi)
+        &=
+        A
+        \left[
+        \left(\frac rR\right)^{\pi/\beta}
+        +
+        \left(\frac Rr\right)^{\pi/\beta}
+        \right]
+        \sin\left(\frac{\pi\phi}{\beta}\right)
+        \\
+        &\quad
+        +
+        B\,
+        \frac{
+        \left(\frac rR\right)^{\pi/\beta}
+        \left[
+        \left(\frac rR\right)^{2\pi/\beta}
+        -
+        1
+        \right]
+        \sin\left(\frac{\pi\phi}{\beta}\right)
+        }{
+        1
+        +
+        2
+        \left(\frac rR\right)^{2\pi/\beta}
+        \cos\left(\frac{2\pi\phi}{\beta}\right)
+        +
+        \left(\frac rR\right)^{4\pi/\beta}
+        }.
+        \end{aligned}
+        """
+    )
 
 st.write(
     "The app uses normalized coordinates, so R is fixed to 1 and the axes are x/R and y/R."
@@ -73,28 +135,39 @@ st.latex(
     \left(\frac rR\right)^{2\pi/\beta},
     \qquad
     c=\cos\left(\frac{2\pi\phi}{\beta}\right),
+    \qquad
+    s=\sin\left(\frac{\pi\phi}{\beta}\right),
     """
 )
 
-st.latex(
-    r"""
-    F=
-    A(u+u^{-1})c
-    +
-    B\,
-    \frac{
-    u\left[(1+u^2)c+2u\right]
-    }{
-    (1+2uc+u^2)^2
-    }.
-    """
-)
-
-
-# ---------------------------------------------------------------------
-# Sidebar controls
-# ---------------------------------------------------------------------
-st.sidebar.header("Parameters")
+if is_symmetric:
+    st.latex(
+        r"""
+        F=
+        A(u+u^{-1})c
+        +
+        B\,
+        \frac{
+        u\left[(1+u^2)c+2u\right]
+        }{
+        (1+2uc+u^2)^2
+        }.
+        """
+    )
+else:
+    st.latex(
+        r"""
+        F=
+        A\left(u^{1/2}+u^{-1/2}\right)s
+        +
+        B\,
+        \frac{
+        u^{1/2}(u-1)\,s
+        }{
+        1+2uc+u^2
+        }.
+        """
+    )
 
 beta_deg = st.sidebar.slider(
     "Wedge opening angle beta, in degrees",
@@ -112,14 +185,20 @@ A = st.sidebar.slider(
     max_value=5.0,
     value=2.5,
     step=0.05,
+    key="A",
 )
 
 B = st.sidebar.slider(
-    "B: symmetric corner-pair strength",
+    (
+        "B: symmetric corner-pair strength"
+        if is_symmetric
+        else "B: antisymmetric corner-pair strength"
+    ),
     min_value=-5.0,
     max_value=5.0,
     value=1.0,
     step=0.05,
+    key="B",
 )
 
 st.sidebar.header("Plot options")
@@ -203,7 +282,7 @@ draw_sources = st.sidebar.checkbox("Mark source locations", value=True)
 # ---------------------------------------------------------------------
 # Solution formula in normalized coordinates
 # ---------------------------------------------------------------------
-def wedge_solution_normalized(r, phi, beta, A, B):
+def wedge_solution_normalized(r, phi, beta, A, B, symmetric=True):
     """
     Evaluate the leading solution with F0 = 0 and R = 1.
 
@@ -219,6 +298,9 @@ def wedge_solution_normalized(r, phi, beta, A, B):
         Origin multipole amplitude.
     B : float
         Corner-pair amplitude.
+    symmetric : bool
+        If True, evaluate the reflection-symmetric solution (even in phi).
+        If False, evaluate the reflection-antisymmetric solution (odd in phi).
 
     Returns
     -------
@@ -234,10 +316,19 @@ def wedge_solution_normalized(r, phi, beta, A, B):
         u = rr**p
         c = np.cos(2.0 * np.pi * phi / beta)
 
-        F_origin = A * (u + 1.0 / u) * c
+        if symmetric:
+            F_origin = A * (u + 1.0 / u) * c
 
-        denom = (1.0 + 2.0 * u * c + u**2) ** 2
-        F_corner = B * u * ((1.0 + u**2) * c + 2.0 * u) / denom
+            denom = (1.0 + 2.0 * u * c + u**2) ** 2
+            F_corner = B * u * ((1.0 + u**2) * c + 2.0 * u) / denom
+        else:
+            sqrt_u = rr ** (0.5 * p)
+            s = np.sin(np.pi * phi / beta)
+
+            F_origin = A * (sqrt_u + 1.0 / sqrt_u) * s
+
+            denom = 1.0 + 2.0 * u * c + u**2
+            F_corner = B * sqrt_u * (u - 1.0) * s / denom
 
         F = F_origin + F_corner
 
@@ -283,7 +374,7 @@ phi = np.arctan2(Y, X)
 
 inside = (r <= Rnorm) & (np.abs(phi) <= beta / 2.0)
 
-F = wedge_solution_normalized(r, phi, beta, A, B)
+F = wedge_solution_normalized(r, phi, beta, A, B, symmetric=is_symmetric)
 F = np.where(inside, F, np.nan)
 
 # Optional masking of finite source cores.
@@ -438,7 +529,7 @@ ax.set_xlabel(r"$x / R$")
 ax.set_ylabel(r"$y / R$")
 
 ax.set_title(
-    rf"Neutral wedge solution, $\beta = {beta_deg:.1f}^{{\circ}}, $"
+    rf"{solution_type} neutral wedge solution, $\beta = {beta_deg:.1f}^{{\circ}}, $"
     rf"$A = {A:.2g}, B = {B:.2g}$"
 )
 
@@ -462,3 +553,13 @@ with st.expander("Singularities and finite source cores"):
         "they represent neutral multipoles. In the physical problem they are cut off by "
         "finite source sizes near the origin and near the corners."
     )
+
+if not is_symmetric:
+    with st.expander("About the asymmetric solution"):
+        st.write(
+            "The asymmetric solution is odd across the wedge centerline phi = 0 and uses "
+            "half-order powers of r/R. The origin term carries the fundamental odd mode, "
+            "while the corner-pair term has a lower-order singular structure at the two "
+            "outer corners with opposite signs, so the corner sources form an antisymmetric "
+            "pair."
+        )
