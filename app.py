@@ -108,11 +108,27 @@ else:
         \left(\frac rR\right)^{\pi/\beta}
         \left[
         \left(\frac rR\right)^{2\pi/\beta}
+        +
+        1
+        \right]
+        \left[
+        \left(
+        \left(\frac rR\right)^{2\pi/\beta}
         -
         1
+        \right)^2
+        -
+        2
+        \left(\frac rR\right)^{2\pi/\beta}
+        \left(
+        1
+        +
+        \cos\left(\frac{2\pi\phi}{\beta}\right)
+        \right)
         \right]
         \sin\left(\frac{\pi\phi}{\beta}\right)
         }{
+        \left[
         1
         +
         2
@@ -120,6 +136,7 @@ else:
         \cos\left(\frac{2\pi\phi}{\beta}\right)
         +
         \left(\frac rR\right)^{4\pi/\beta}
+        \right]^2
         }.
         \end{aligned}
         """
@@ -162,9 +179,9 @@ else:
         +
         B\,
         \frac{
-        u^{1/2}(u-1)\,s
+        u^{1/2}(u+1)\left[(u-1)^2-2u(1+c)\right]s
         }{
-        1+2uc+u^2
+        (1+2uc+u^2)^2
         }.
         """
     )
@@ -327,8 +344,15 @@ def wedge_solution_normalized(r, phi, beta, A, B, symmetric=True):
 
             F_origin = A * (sqrt_u + 1.0 / sqrt_u) * s
 
-            denom = 1.0 + 2.0 * u * c + u**2
-            F_corner = B * sqrt_u * (u - 1.0) * s / denom
+            denom = (1.0 + 2.0 * u * c + u**2) ** 2
+            F_corner = (
+                B
+                * sqrt_u
+                * (u + 1.0)
+                * ((u - 1.0) ** 2 - 2.0 * u * (1.0 + c))
+                * s
+                / denom
+            )
 
         F = F_origin + F_corner
 
